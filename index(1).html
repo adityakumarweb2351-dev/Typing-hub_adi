@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Hub – Real Typing Teacher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#000428,#004e92);
+  color:white;
+}
+h1,h2,h3{
+  text-align:center;
+  color:#00ffd5;
+  text-shadow:0 0 10px #00ffd5;
+}
+.container{max-width:1100px;margin:auto;padding:15px}
+section{
+  background:#00000090;
+  margin:15px 0;
+  padding:15px;
+  border-radius:15px;
+  box-shadow:0 0 15px #00ffd555;
+}
+.rule{background:#111;padding:10px;border-radius:8px;margin:6px 0}
+
+.hands{display:flex;flex-wrap:wrap;justify-content:space-around}
+.hand{
+  width:45%;
+  background:#111;
+  padding:12px;
+  border-radius:12px;
+}
+
+.keyboard{
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:6px;
+}
+.key{
+  padding:8px;
+  border-radius:6px;
+  text-align:center;
+  font-weight:bold;
+}
+.left{background:#1e90ff}
+.right{background:#ff6b6b}
+.thumb{background:#9b59b6;grid-column:span 10}
+
+textarea,select,button,input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:10px;
+  border:none;
+  font-size:16px;
+}
+button{
+  background:#00ffd5;
+  font-weight:bold;
+}
+
+.target{background:#111;padding:10px;border-radius:10px}
+.result{text-align:center;font-size:18px;margin-top:10px}
+
+/* GAME */
+#gameBox{
+  position:relative;
+  height:220px;
+  background:#000;
+  overflow:hidden;
+  border-radius:12px;
+}
+.word{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:24px;
+  color:#ff4d4d;
+  text-shadow:0 0 10px red;
+}
+
+#finalPage{display:none;text-align:center}
+</style>
+</head>
+
+<body>
+<img src="logo.png" alt="Typing Hub Logo"
+     style="width:120px;display:block;margin:10px auto;">
+<h1>⌨️ Typing Hub</h1>
+
+<div class="container">
+
+<!-- RULES -->
+<section>
+<h2>📘 Typing Rules (Step by Step)</h2>
+<div class="rule">✔ Keyboard ko dekhe bina type karo</div>
+<div class="rule">✔ Home row: <b>A S D F</b> & <b>J K L ;</b></div>
+<div class="rule">✔ Thumb → Space bar</div>
+<div class="rule">✔ <b>Shift</b> = Capital letter / Symbol</div>
+<div class="rule">✔ <b>Backspace</b> = pichla letter delete</div>
+<div class="rule">✔ <b>Delete</b> = aage ka letter delete</div>
+<div class="rule">✔ Pehle accuracy, phir speed</div>
+</section>
+
+<!-- HAND GUIDE -->
+<section>
+<h2>🖐 Finger Guide</h2>
+<div class="hands">
+<div class="hand">
+<h3>⬅ Left Hand</h3>
+<p>Chhoti ungli: A Q Z Shift</p>
+<p>Ring: S W X</p>
+<p>Middle: D E C</p>
+<p>Index: F G R T V B</p>
+</div>
+<div class="hand">
+<h3>➡ Right Hand</h3>
+<p>Index: J H Y U N M</p>
+<p>Middle: K I ,</p>
+<p>Ring: L O .</p>
+<p>Chhoti: ; P / Shift</p>
+</div>
+</div>
+</section>
+
+<!-- KEYBOARD -->
+<section>
+<h2>⌨ Keyboard Map</h2>
+<div class="keyboard">
+<div class="key left">A</div>
+<div class="key left">S</div>
+<div class="key left">D</div>
+<div class="key left">F</div>
+<div class="key left">G</div>
+<div class="key right">H</div>
+<div class="key right">J</div>
+<div class="key right">K</div>
+<div class="key right">L</div>
+<div class="key right">;</div>
+<div class="key thumb">SPACE BAR</div>
+</div>
+</section>
+
+<!-- PRACTICE -->
+<section>
+<h2>🧪 Typing Practice</h2>
+<select id="mode">
+<option value="letters">Letters</option>
+<option value="words">Words</option>
+<option value="paragraph">Paragraph</option>
+</select>
+
+<button onclick="startPractice()">Start Practice</button>
+
+<div class="target" id="targetText"></div>
+<textarea id="userInput" placeholder="Typing start karo..." oninput="checkPractice()"></textarea>
+<div class="result" id="practiceResult"></div>
+</section>
+
+<!-- GAME -->
+<section>
+<h2>🎮 Typing Game (Falling Word)</h2>
+<button onclick="startGame()">Start Game</button>
+<div id="gameBox"></div>
+<input id="gameInput" placeholder="Word type karo & Enter dabao" onkeydown="checkGame(event)">
+<div class="result" id="gameResult"></div>
+</section>
+
+<!-- FINAL -->
+<section id="finalPage">
+<h2>🏆 Final Result</h2>
+<p id="finalStats"></p>
+<button onclick="location.reload()">Restart</button>
+</section>
+
+</div>
+
+<audio id="correctSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="wrongSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<script>
+let target="",startTime;
+function startPractice(){
+  if(mode.value==="letters") target="asdf jkl; asdf jkl;";
+  else if(mode.value==="words") target="typing practice makes perfect";
+  else target="typing is an important skill everyone should learn";
+  targetText.innerText=target;
+  userInput.value="";
+  practiceResult.innerText="";
+  startTime=new Date();
+}
+function checkPractice(){
+  let t=userInput.value;
+  let c=0;
+  for(let i=0;i<t.length;i++) if(t[i]===target[i]) c++;
+  let time=(new Date()-startTime)/1000;
+  let wpm=Math.round((t.length/5)/(time/60)||0);
+  practiceResult.innerText=`Correct: ${c} | Wrong: ${t.length-c} | WPM: ${wpm}`;
+}
+
+let gameWord="",interval,topPos=0,score=0;
+const words=["typing","keyboard","speed","learn","neon","code"];
+function startGame(){
+  gameBox.innerHTML="";
+  gameInput.value="";
+  topPos=0;
+  gameWord=words[Math.floor(Math.random()*words.length)];
+  let w=document.createElement("div");
+  w.className="word";
+  w.innerText=gameWord;
+  gameBox.appendChild(w);
+  interval=setInterval(()=>{
+    topPos+=6;
+    w.style.top=topPos+"px";
+    if(topPos>200){wrongSound.play();endGame();}
+  },300);
+}
+function checkGame(e){
+  if(e.key==="Enter"){
+    if(gameInput.value===gameWord){
+      correctSound.play();score++;clearInterval(interval);startGame();
+    }else wrongSound.play();
+    gameInput.value="";
+  }
+}
+function endGame(){
+  clearInterval(interval);
+  finalPage.style.display="block";
+  finalStats.innerText="Game Score: "+score;
+}
+</script>
+
+</body>
+</html>
